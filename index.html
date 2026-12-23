@@ -1,0 +1,483 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GAL ToDo LIST 💖</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 30px 15px;
+      font-family: Arial, "Meiryo", sans-serif;
+      background: linear-gradient(135deg, #ff9ed8, #c9a0ff, #ffcfda);
+      color: #ff4fa3;
+      overflow-x: hidden;
+    }
+
+    /* 背景の動物たち */
+    .animals {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .animal {
+      position: absolute;
+      font-size: 42px;
+      animation: float 3s ease-in-out infinite;
+      user-select: none;
+    }
+
+    /* 動物の配置 */
+    .animal:nth-child(1)  { top: 5%; left: 5%; }
+    .animal:nth-child(2)  { top: 12%; right: 7%; }
+    .animal:nth-child(3)  { top: 28%; left: 3%; }
+    .animal:nth-child(4)  { top: 35%; right: 4%; }
+    .animal:nth-child(5)  { bottom: 15%; left: 5%; }
+    .animal:nth-child(6)  { bottom: 10%; right: 6%; }
+    .animal:nth-child(7)  { top: 55%; left: 10%; }
+    .animal:nth-child(8)  { top: 65%; right: 10%; }
+    .animal:nth-child(9)  { top: 3%; left: 45%; }
+    .animal:nth-child(10) { bottom: 3%; left: 35%; }
+    .animal:nth-child(11) { top: 20%; left: 25%; }
+    .animal:nth-child(12) { bottom: 25%; right: 25%; }
+    .animal:nth-child(13) { top: 75%; left: 25%; }
+    .animal:nth-child(14) { top: 45%; right: 25%; }
+    .animal:nth-child(15) { top: 85%; right: 35%; }
+    .animal:nth-child(16) { top: 8%; left: 75%; }
+    .animal:nth-child(17) { bottom: 40%; left: 15%; }
+    .animal:nth-child(18) { bottom: 5%; right: 45%; }
+
+    /* ふわふわ動く */
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0) rotate(-5deg);
+      }
+      50% {
+        transform: translateY(-12px) rotate(5deg);
+      }
+    }
+
+    /* 全員同時にジャンプ */
+    .animal.jump {
+      animation: animalJump 0.7s ease-in-out;
+    }
+
+    @keyframes animalJump {
+      0% {
+        transform: translateY(0) rotate(0deg) scale(1);
+      }
+      30% {
+        transform: translateY(-65px) rotate(-15deg) scale(1.2);
+      }
+      55% {
+        transform: translateY(0) rotate(15deg) scale(0.9);
+      }
+      75% {
+        transform: translateY(-25px) rotate(-8deg) scale(1.1);
+      }
+      100% {
+        transform: translateY(0) rotate(0deg) scale(1);
+      }
+    }
+
+    /* メインカード */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 30px auto;
+      padding: 30px 22px;
+      background: rgba(255, 255, 255, .94);
+      border: 4px double #ff69b4;
+      border-radius: 30px;
+      box-shadow:
+        0 0 20px #ff69b4,
+        0 0 40px #ffc0e0;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 27px;
+      color: #ff3d9a;
+      text-shadow: 2px 2px 0 #ffe0f0;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #b36bdb;
+      font-weight: bold;
+      margin-bottom: 25px;
+    }
+
+    /* 入力エリア */
+    .input-area {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      padding: 13px;
+      border: 2px solid #ff9bcf;
+      border-radius: 15px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: #d66bff;
+      box-shadow: 0 0 8px #ffc0e0;
+    }
+
+    /* 追加ボタン */
+    #addButton {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #ff65b5, #ff9d45, #ffe45e);
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #e94d9c;
+      transition: .2s;
+    }
+
+    #addButton:hover {
+      transform: translateY(-4px) scale(1.05);
+      box-shadow: 0 9px 0 #e94d9c;
+    }
+
+    #addButton:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #e94d9c;
+    }
+
+    /* タスク一覧 */
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 25px;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 8px;
+      border-bottom: 2px dotted #ffb6d9;
+      color: #a64ac9;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    li input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: #ff69b4;
+      flex-shrink: 0;
+    }
+
+    li span {
+      flex: 1;
+    }
+
+    /* 完了したタスク */
+    li.completed span {
+      text-decoration: line-through;
+      color: #bbb;
+    }
+
+    /* 削除ボタン */
+    .delete-button {
+      border: none;
+      border-radius: 12px;
+      padding: 8px 11px;
+      background: linear-gradient(135deg, #c084fc, #ff83c4);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: .2s;
+      flex-shrink: 0;
+    }
+
+    .delete-button:hover {
+      transform: rotate(-8deg) scale(1.1);
+    }
+
+    .delete-button:active {
+      transform: scale(.9);
+    }
+
+    /* タスク数 */
+    #count {
+      text-align: center;
+      margin-top: 20px;
+      color: #d65ca5;
+      font-weight: bold;
+    }
+
+    /* タスクがないとき */
+    #emptyMessage {
+      text-align: center;
+      color: #d88abb;
+      margin-top: 25px;
+      font-weight: bold;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 25px;
+      color: #e66bb2;
+      font-weight: bold;
+    }
+
+    button:focus-visible {
+      outline: 3px solid #8b35d6;
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- 背景の動物18匹 -->
+  <div class="animals">
+    <div class="animal">🐱</div>
+    <div class="animal">🐰</div>
+    <div class="animal">🐻</div>
+    <div class="animal">🐼</div>
+    <div class="animal">🐶</div>
+    <div class="animal">🐹</div>
+    <div class="animal">🐸</div>
+    <div class="animal">🦊</div>
+    <div class="animal">🐨</div>
+    <div class="animal">🐥</div>
+    <div class="animal">🐷</div>
+    <div class="animal">🐮</div>
+    <div class="animal">🐵</div>
+    <div class="animal">🐧</div>
+    <div class="animal">🦄</div>
+    <div class="animal">🐯</div>
+    <div class="animal">🐣</div>
+    <div class="animal">🐙</div>
+  </div>
+
+  <!-- ToDoアプリ本体 -->
+  <div class="container">
+
+    <h1>💖♡ GAL ToDo LIST ♡💖</h1>
+    <p class="subtitle">✨ 毎日かわいくやること管理 ✨</p>
+
+    <div class="input-area">
+      <input
+        type="text"
+        id="todoInput"
+        placeholder="やることを入力 💗"
+        aria-label="やることを入力"
+      >
+      <button id="addButton">追加 💖</button>
+    </div>
+
+    <ul id="todoList"></ul>
+
+    <p id="emptyMessage">♡ まだタスクがないよ ♡</p>
+    <p id="count"></p>
+
+    <div class="footer">♡ YOU CAN DO IT !! ♡</div>
+
+  </div>
+
+  <script>
+    // HTMLの要素を取得
+    const todoInput = document.getElementById("todoInput");
+    const addButton = document.getElementById("addButton");
+    const todoList = document.getElementById("todoList");
+    const count = document.getElementById("count");
+    const emptyMessage = document.getElementById("emptyMessage");
+    const animals = document.querySelectorAll(".animal");
+
+    // タスクを保存する配列
+    let todos = [];
+
+    // 保存されたタスクを読み込む
+    try {
+      const savedTodos = localStorage.getItem("galTodos");
+
+      if (savedTodos) {
+        const parsedTodos = JSON.parse(savedTodos);
+
+        if (Array.isArray(parsedTodos)) {
+          todos = parsedTodos.filter(todo =>
+            todo &&
+            typeof todo.text === "string" &&
+            typeof todo.completed === "boolean"
+          );
+        }
+      }
+    } catch (error) {
+      todos = [];
+    }
+
+    // タスクを保存する関数
+    function saveTodos() {
+      try {
+        localStorage.setItem("galTodos", JSON.stringify(todos));
+      } catch (error) {
+        console.log("保存できませんでした");
+      }
+    }
+
+    // 動物全員を同時にジャンプさせる関数
+    function jumpAnimals() {
+      animals.forEach(animal => {
+        // 前のジャンプアニメーションをリセット
+        animal.classList.remove("jump");
+
+        // 再描画してから全員に同時にクラスをつける
+        void animal.offsetWidth;
+        animal.classList.add("jump");
+      });
+
+      // アニメーションが終わったら元に戻す
+      setTimeout(() => {
+        animals.forEach(animal => {
+          animal.classList.remove("jump");
+        });
+      }, 750);
+    }
+
+    // タスクを追加する関数
+    function addTodo() {
+      const text = todoInput.value.trim();
+
+      // 空欄なら追加しない
+      if (text === "") {
+        todoInput.focus();
+        return;
+      }
+
+      // タスクを配列に追加
+      todos.push({
+        text: text,
+        completed: false
+      });
+
+      // 動物たちが全員同時にジャンプ！
+      jumpAnimals();
+
+      // 保存して画面を更新
+      saveTodos();
+      renderTodos();
+
+      // 入力欄を空にする
+      todoInput.value = "";
+      todoInput.focus();
+    }
+
+    // タスクを削除する関数
+    function deleteTodo(index) {
+      todos.splice(index, 1);
+      saveTodos();
+      renderTodos();
+    }
+
+    // タスクの完了状態を変更する関数
+    function toggleTodo(index) {
+      todos[index].completed = !todos[index].completed;
+      saveTodos();
+      renderTodos();
+    }
+
+    // タスクを画面に表示する関数
+    function renderTodos() {
+      todoList.innerHTML = "";
+
+      todos.forEach((todo, index) => {
+        const li = document.createElement("li");
+
+        if (todo.completed) {
+          li.classList.add("completed");
+        }
+
+        // チェックボックス
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = todo.completed;
+        checkbox.setAttribute("aria-label", todo.text + "を完了にする");
+
+        checkbox.addEventListener("change", () => {
+          toggleTodo(index);
+        });
+
+        // タスクの文字
+        const span = document.createElement("span");
+        span.textContent = todo.text;
+
+        // 削除ボタン
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "削除 💗";
+        deleteButton.className = "delete-button";
+        deleteButton.setAttribute("aria-label", todo.text + "を削除");
+
+        deleteButton.addEventListener("click", () => {
+          deleteTodo(index);
+        });
+
+        li.appendChild(checkbox);
+        li.appendChild(span);
+        li.appendChild(deleteButton);
+
+        todoList.appendChild(li);
+      });
+
+      // 残りのタスク数を表示
+      const remaining = todos.filter(todo => !todo.completed).length;
+
+      if (todos.length === 0) {
+        emptyMessage.style.display = "block";
+        count.textContent = "";
+      } else {
+        emptyMessage.style.display = "none";
+        count.textContent =
+          "💖 残り " + remaining + " 個 / 全部で " +
+          todos.length + " 個 💖";
+      }
+    }
+
+    // 追加ボタンを押したとき
+    addButton.addEventListener("click", addTodo);
+
+    // Enterキーでも追加できる
+    todoInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        addTodo();
+      }
+    });
+
+    // 最初にタスクを表示
+    renderTodos();
+  </script>
+
+</body>
+</html>
